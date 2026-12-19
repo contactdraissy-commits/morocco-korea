@@ -67,6 +67,21 @@ html.nojs #pre,html.rm #pre{display:none}
 @media (hover:none),(pointer:coarse){#cur{display:none}}
 </style>
 <div id="pre" aria-hidden="true"><div class="blot"></div><div class="c"><span id="pn">1970</span><p>Two paths from one point</p></div></div>
+<style>
+#snd{position:fixed;z-index:70;bottom:max(18px,env(safe-area-inset-bottom));inset-inline-start:max(18px,env(safe-area-inset-left));display:flex;align-items:center;gap:10px;height:52px;padding:0 18px 0 8px;border-radius:999px;border:1.5px solid var(--ink);background:rgba(234,227,222,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--ink);font:600 15px "El Messiri",sans-serif;cursor:pointer;box-shadow:0 10px 30px -12px rgba(15,46,52,.35)}
+#snd .ic{width:36px;height:36px;border-radius:50%;background:var(--ink);display:grid;place-items:center}
+#snd .bars{display:flex;gap:2px;align-items:flex-end;height:14px}
+#snd .bars i{width:3px;height:4px;background:var(--paper);border-radius:2px}
+#snd.on .bars i{animation:eq .9s ease-in-out infinite alternate}
+#snd.on .bars i:nth-child(2){animation-delay:.2s}#snd.on .bars i:nth-child(3){animation-delay:.4s}#snd.on .bars i:nth-child(4){animation-delay:.1s}
+@keyframes eq{from{height:3px}to{height:14px}}
+#snd.on{background:var(--ink);color:var(--paper)}#snd.on .ic{background:var(--red)}
+#cap{position:fixed;z-index:69;left:50%;bottom:max(84px,calc(env(safe-area-inset-bottom) + 84px));transform:translate(-50%,20px);width:min(600px,calc(100vw - 32px));padding:14px 20px;border-radius:14px;background:rgba(15,46,52,.92);color:#f3eee9;font-size:16px;line-height:1.75;text-align:center;opacity:0;pointer-events:none;transition:opacity .5s,transform .5s;backdrop-filter:blur(8px)}
+#cap.show{opacity:1;transform:translate(-50%,0)}
+#cap b{display:block;font:600 12.5px "El Messiri",sans-serif;color:#e8a49a;margin-bottom:2px}
+</style>
+<button id="snd" aria-pressed="false"><span class="ic"><span class="bars"><i></i><i></i><i></i><i></i></span></span><span id="sndl">استمع للشرح</span></button>
+<div id="cap" aria-live="polite"></div>
 <div id="cur" aria-hidden="true"><span>Look</span></div>
 
 <style>
@@ -134,7 +149,7 @@ html.rm .fl,html.rm .glint,html.rm .sun{display:none}
 #hero h1 em{font-style:normal;color:var(--red)}
 #hero .sub{font-size:clamp(18px,1.6vw,21px);font-weight:500;max-width:44ch;color:var(--deep);margin:0 auto;line-height:1.9;text-shadow:0 0 14px var(--paper),0 0 4px var(--paper)}
 #hero .by{font-family:"El Messiri";font-weight:600;font-size:14px;color:var(--ink);margin-top:16px;text-shadow:0 0 10px var(--paper)}
-.tags{position:absolute;bottom:26px;inset-inline:max(5vw,18px);display:flex;justify-content:space-between;font-family:"El Messiri";font-size:15px;color:var(--deep)}
+.tags{position:absolute;bottom:88px;inset-inline:max(5vw,18px);display:flex;justify-content:space-between;font-family:"El Messiri";font-size:15px;color:var(--deep)}
 .tags span{display:flex;align-items:center;gap:8px;background:rgba(234,227,222,.88);padding:2px 12px;border-radius:2px}
 .tags b{width:8px;height:8px;border-radius:50%;background:var(--red)}
 .tags .k b{background:var(--ink)}
@@ -483,6 +498,82 @@ new IntersectionObserver((es,o)=>es.forEach(e=>{if(e.isIntersecting){$("foot").c
 
 const hw=$("hw");hw.innerHTML=hw.textContent.split(" ").map(w=>`<span>${w}</span>`).join(" ");
 const fp=$("finp");fp.innerHTML=fp.textContent.trim().split(/\s+/).map(w=>`<span class="fw">${w}</span>`).join(" ");
+
+
+/* ---------- narration + ambient sound ---------- */
+const LG=(document.documentElement.lang||"ar").slice(0,2);
+const NAR={
+ar:{lbl:["استمع للشرح","إيقاف الصوت"],sec:{
+hero:["البداية","مرحبًا بكم. في سنة 1970 كان Morocco and South Korea على خط انطلاق واحد تقريبًا. Today افترق الطريقان. تعالوا نكتشف لماذا."],
+start:["Starting point","كانت Korea بلدًا جبليًا فقيرًا، خرج من الاستعمار والحرب. وكان Morocco يملك الفوسفاط والأرض والقرب من أوروبا. لم يكن أحد يتوقع المعجزة الكورية."],
+race:["The race","مرّروا ببطء. سترون دخل الفرد ينتقل من مئتين وستين دولارًا تقريبًا في البلدين، إلى أكثر من أربعة آلاف دولار في Morocco، وأكثر من ستة وثلاثين ألفًا In Korea."],
+now:["Today","الدخل مجرد نتيجة. الأسباب الحقيقية تظهر في جودة التعليم، وفي الإنفاق على Scientific research، وفي Institutional integrity."],
+korea:["The Korean path","سبع محطات صنعت التجربة الكورية: من Land reform، إلى التعليم، فالتصنيع، فالابتكار. مع التذكير بأن جزءًا منها تحقق في ظل حكم سلطوي."],
+gaps:["What we lack","هذه نقطة Self-critique: تعليم ضعيف، وأمية، وبطالة، وYouth left out. حلقات في سلسلة واحدة."],
+hidden:["The hidden","هناك عوامل لا تقيسها الأرقام: Trust، وContinuity، وMastery، واحترام Time، وMerit. وهي تفسّر جزءًا كبيرًا من الفرق."],
+values:["Values","قيمنا موجودة في ديننا وتراثنا. المشكلة هي المسافة بين Valuesة والسلوك. الكوري لم يقرأ حديث Mastery، Butه طبّقه."],
+museum:["Museum","نحن الآن في Museum of wisdom. Socrates يدعونا إلى نقد الذات، وPlato إلى turning the soul towards the light، وAristotle إلى جعل الفضيلة عادة. وIbn Rushd حمل هذه الحكمة من مراكش إلى العالم."],
+lessons:["Conclusion","Six lessons for Morocco، خلاصتها واحدة: The difference is not in intelligence or resources, but in turning values into habits, and habits into institutions."]}},
+en:{lbl:["Listen to the guide","Stop sound"],sec:{
+hero:["Opening","Welcome. In 1970, Morocco and South Korea stood on almost the same starting line. Today their paths have parted. Let's discover why."],
+start:["Starting point","Korea was a poor, mountainous country emerging from colonisation and war. Morocco had phosphates, land and proximity to Europe. No one expected the Korean miracle."],
+race:["The race","Scroll slowly. You will see income per person move from about two hundred and sixty dollars in both countries, to over four thousand in Morocco, and over thirty-six thousand in Korea."],
+now:["Today","Income is only a result. The real causes show in the quality of education, investment in research, and the integrity of institutions."],
+korea:["The Korean path","Seven stations shaped the Korean story: land reform, education, industry, then innovation. Remembering that part of it happened under authoritarian rule."],
+gaps:["What we lack","This is the moment of self-critique: weak learning, illiteracy, unemployment, and youth left out. Links in one chain."],
+hidden:["The hidden","Some factors cannot be measured: trust, continuity, mastery, respect for time, and merit. They explain much of the gap."],
+values:["Values","Our values exist in our faith and heritage. The problem is the distance between value and behaviour. The Korean never read the hadith on mastery, yet he lived it."],
+museum:["Museum","Welcome to the museum of wisdom. Socrates calls us to examine ourselves, Plato to turn the soul toward the light, Aristotle to make virtue a habit. And Ibn Rushd carried this wisdom from Marrakech to the world."],
+lessons:["Conclusion","Six lessons for Morocco, with one message: the difference is not intelligence or resources, but turning values into habits, and habits into institutions."]}},
+fr:{lbl:["Écouter le guide","Couper le son"],sec:{
+hero:["Ouverture","Bienvenue. En 1970, le Maroc et la Corée du Sud partaient presque de la même ligne. Aujourd'hui, leurs chemins se sont séparés. Découvrons pourquoi."],
+start:["Point de départ","La Corée était un pays pauvre et montagneux, sorti de la colonisation et de la guerre. Le Maroc avait les phosphates, la terre et la proximité de l'Europe. Personne n'attendait le miracle coréen."],
+race:["La course","Faites défiler lentement. Le revenu par habitant passe d'environ deux cent soixante dollars dans les deux pays, à plus de quatre mille au Maroc, et plus de trente-six mille en Corée."],
+now:["Aujourd'hui","Le revenu n'est qu'un résultat. Les vraies causes se lisent dans la qualité de l'éducation, la recherche et l'intégrité des institutions."],
+korea:["La voie coréenne","Sept étapes ont façonné l'histoire coréenne : réforme agraire, éducation, industrie, puis innovation. Sans oublier qu'une partie s'est faite sous un régime autoritaire."],
+gaps:["Ce qui nous manque","Voici le moment de l'autocritique : apprentissages faibles, analphabétisme, chômage et jeunesse laissée de côté. Les maillons d'une même chaîne."],
+hidden:["L'invisible","Certains facteurs ne se mesurent pas : la confiance, la continuité, la maîtrise, le respect du temps et le mérite. Ils expliquent une grande partie de l'écart."],
+values:["Les valeurs","Nos valeurs existent dans notre foi et notre héritage. Le problème est la distance entre la valeur et le comportement. Le Coréen n'a jamais lu le hadith sur la maîtrise, mais il l'a appliqué."],
+museum:["Le musée","Bienvenue au musée de la sagesse. Socrate nous invite à l'examen de soi, Platon à tourner l'âme vers la lumière, Aristote à faire de la vertu une habitude. Et Ibn Rochd a porté cette sagesse de Marrakech au monde."],
+lessons:["Conclusion","Six leçons pour le Maroc, avec un seul message : la différence n'est ni dans l'intelligence ni dans les ressources, mais dans la transformation des valeurs en habitudes, et des habitudes en institutions."]}}
+}[LG]||null;
+{
+const snd=$("snd"),cap=$("cap"),SS=window.speechSynthesis;
+const LOC={ar:"ar-SA",en:"en-US",fr:"fr-FR"}[LG];
+let on=false,voice=null,actx=null,amb=null,last=null,ct=null;
+$("sndl").textContent=NAR.lbl[0];
+function pickVoice(){if(!SS)return;const v=SS.getVoices().filter(x=>x.lang&&x.lang.toLowerCase().startsWith(LG));voice=v.find(x=>/natural|neural|google|online/i.test(x.name))||v[0]||null}
+if(SS){pickVoice();SS.onvoiceschanged=pickVoice}
+function ambient(start){
+  try{
+  if(start){
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume();
+    const g=actx.createGain();g.gain.value=0;g.connect(actx.destination);
+    const len=actx.sampleRate*4,buf=actx.createBuffer(1,len,actx.sampleRate),d=buf.getChannelData(0);let l=0;
+    for(let i=0;i<len;i++){const w=Math.random()*2-1;l=(l+.02*w)/1.02;d[i]=l*3.2}
+    const n=actx.createBufferSource();n.buffer=buf;n.loop=true;const lp=actx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=520;
+    const ng=actx.createGain();ng.gain.value=.55;n.connect(lp).connect(ng).connect(g);n.start();
+    const lfo=actx.createOscillator(),lg=actx.createGain();lfo.frequency.value=.07;lg.gain.value=.25;lfo.connect(lg).connect(ng.gain);lfo.start();
+    const pads=[110,164.8,220].map((f,i)=>{const o=actx.createOscillator();o.type="sine";o.frequency.value=f;const og=actx.createGain();og.gain.value=.05/(i+1);o.connect(og).connect(g);o.start();return o});
+    g.gain.linearRampToValueAtTime(.11,actx.currentTime+3);
+    amb={g,stop:()=>{g.gain.linearRampToValueAtTime(0,actx.currentTime+1);setTimeout(()=>{try{n.stop();lfo.stop();pads.forEach(o=>o.stop())}catch(e){}},1200)}};
+  }else if(amb){amb.stop();amb=null}
+  }catch(e){}
+}
+function say(id){
+  const it=NAR.sec[id];if(!it||id===last)return;last=id;
+  cap.innerHTML="";const b=document.createElement("b");b.textContent=it[0];cap.append(b,document.createTextNode(it[1]));cap.classList.add("show");clearTimeout(ct);
+  if(SS){SS.cancel();const u=new SpeechSynthesisUtterance(it[1]);u.lang=LOC;if(voice)u.voice=voice;u.rate=LG==="ar"?.92:.97;u.pitch=1;
+    u.onstart=()=>{if(amb)amb.g.gain.linearRampToValueAtTime(.05,actx.currentTime+.6)};
+    u.onend=()=>{if(amb)amb.g.gain.linearRampToValueAtTime(.11,actx.currentTime+1.2);ct=setTimeout(()=>cap.classList.remove("show"),2500)};
+    SS.speak(u)}else ct=setTimeout(()=>cap.classList.remove("show"),9000);
+}
+let cur=null;
+const nio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){cur=e.target.id;if(on)say(cur)}}),{rootMargin:"-40% 0px -55% 0px"});
+Object.keys(NAR.sec).forEach(id=>{const el=$(id);if(el)nio.observe(el)});
+snd.addEventListener("click",()=>{on=!on;snd.classList.toggle("on",on);snd.setAttribute("aria-pressed",on);$("sndl").textContent=NAR.lbl[on?1:0];
+  if(on){ambient(true);last=null;say(cur||"hero")}else{if(SS)SS.cancel();ambient(false);cap.classList.remove("show")}});
+}
 
 /* hero life: birds + water */
 const BW='<svg viewBox="0 0 44 22"><path d="M2 10 Q12 2 22 11 Q32 2 42 10"><animate attributeName="d" dur="VAR" repeatCount="indefinite" values="M2 10 Q12 2 22 11 Q32 2 42 10;M2 16 Q12 20 22 11 Q32 20 42 16;M2 10 Q12 2 22 11 Q32 2 42 10"/></path></svg>';
